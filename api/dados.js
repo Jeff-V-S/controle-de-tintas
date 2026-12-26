@@ -1,4 +1,4 @@
-import { falta, redis, autorizado } from './_comum.js';
+import { falta, redis } from './_comum.js';
 
 const COLECOES = ['tintas', 'pinturas', 'entradas'];
 const objeto = r => (Array.isArray(r) ? Object.fromEntries(r.flatMap((x, i) => (i % 2 ? [] : [[x, r[i + 1]]]))) : r || {});
@@ -7,7 +7,6 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const f = falta();
   if (f) return res.status(503).json({ erro: f });
-  if (!autorizado(req)) return res.status(401).json({ erro: 'Entre com a senha.' });
   try {
     if (req.method === 'GET') {
       const r = await Promise.all(COLECOES.map(c => redis('HGETALL', c)));
