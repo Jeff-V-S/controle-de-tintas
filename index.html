@@ -55,7 +55,7 @@ main{padding-block:28px 72px}
 .duas{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.g .f{grid-column:1/-1}
 fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18px;padding:0;margin-bottom:8px}
-.lin{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;margin-bottom:8px}
+.lin{display:grid;grid-template-columns:minmax(0,1fr) 116px 44px;gap:8px;margin-bottom:18px}.lin select:first-child{grid-column:1/-1}
 .lin button{padding:0;font-size:20px}
 .eq{display:block;font-size:16px;font-weight:500;color:var(--link)}.soma{font-size:20px;font-weight:700;margin:16px 0}
 .prat{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:22px 14px}
@@ -153,7 +153,9 @@ const dbr=s=>String(s||'').split('-').reverse().join('/'),nid=()=>Date.now().toS
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888',norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vazio=()=>({tintas:[],pinturas:[],entradas:[]});
 let db=null,real=vazio(),D=real,demo=false,pronto=false,edP=null,edT=null,lim=100,downloads=null;
-let linhas=[{tinta:'',qtd:''}];
+let ult='L';try{ult=localStorage.getItem('tintas-em')==='lata'?'lata':'L'}catch{}
+const nova=()=>({tinta:'',qtd:'',em:ult}),litros=l=>l.em==='lata'?Math.round(num(l.qtd)*tam(T(l.tinta))*1000)/1000:num(l.qtd);
+let linhas=[nova()];
 const T=id=>D.tintas.find(t=>t.id===id),rot=t=>t.nome+(t.marca?' - '+t.marca:''),nomeT=l=>T(l.tinta)?rot(T(l.tinta)):l.nome||'Tinta excluída';
 const chave=n=>norm(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tinta',mk=t=>t.marca||'Sem marca';
 const somaU=ls=>{const u={};ls.forEach(l=>{const k=l.un==='kg'?'kg':'L';u[k]=(u[k]||0)+(+l.qtd||0)});return Object.entries(u).map(([k,v])=>fq(v)+' '+k).join(' + ')||'0 L'};
@@ -189,14 +191,14 @@ $('latasVazio').innerHTML=[['#b3341a',.9],['#24282b',.6],['#f4f4f0',.75],['#1f5f
 
 function desLinhas(){
  const ops=ordem();
- $('linhas').innerHTML=linhas.map((l,i)=>`<div class="lin"><select data-i="${i}" data-k="tinta" aria-label="Tinta ${i+1}"><option value="">Escolha a tinta</option>${ops.map(t=>`<option value="${esc(t.id)}"${t.id===l.tinta?' selected':''}>${esc(rot(t))} (${t.un==='kg'?'kg':'L'})</option>`).join('')}</select><input data-i="${i}" data-k="qtd" inputmode="decimal" placeholder="0,0" aria-label="Quantidade ${i+1}" value="${esc(l.qtd)}"><button type="button" data-r="${i}" aria-label="Remover tinta ${i+1}">×</button></div>`).join('');somaF()}
-const validas=()=>linhas.filter(l=>T(l.tinta)&&num(l.qtd)>0).map(l=>{const t=T(l.tinta);return{tinta:t.id,nome:rot(t),cor:hex(t.cor),un:t.un==='kg'?'kg':'L',qtd:num(l.qtd)}});
-function somaF(){const v=validas();$('soma').innerHTML=v.length?v.map(l=>{const e=eq(T(l.tinta),l.qtd);return e?`<span class="eq">${esc(l.nome)}: ${fq(l.qtd)} ${l.un} equivale a ${esc(e)}</span>`:''}).join('')+'Total: '+esc(somaU(v)):''}
-$('linhas').oninput=e=>{const{i,k}=e.target.dataset;if(k){linhas[i][k]=e.target.value;somaF()}};
-$('linhas').onclick=e=>{const r=e.target.dataset.r;if(r!=null){linhas.splice(r,1);if(!linhas.length)linhas=[{tinta:'',qtd:''}];desLinhas()}};
-$('maisLin').onclick=()=>{linhas.push({tinta:'',qtd:''});desLinhas();$('linhas').lastElementChild.firstElementChild.focus()};
+ $('linhas').innerHTML=linhas.map((l,i)=>`<div class="lin"><select data-i="${i}" data-k="tinta" aria-label="Tinta ${i+1}"><option value="">Escolha a tinta</option>${ops.map(t=>`<option value="${esc(t.id)}"${t.id===l.tinta?' selected':''}>${esc(rot(t))}</option>`).join('')}</select><input data-i="${i}" data-k="qtd" inputmode="decimal" placeholder="0,0" aria-label="Quantidade ${i+1}" value="${esc(l.qtd)}"><select data-i="${i}" data-k="em" aria-label="Medida ${i+1}"><option value="lata"${l.em==='lata'?' selected':''}>Latas</option><option value="L"${l.em==='lata'?'':' selected'}>Litros</option></select><button type="button" data-r="${i}" aria-label="Remover tinta ${i+1}">×</button></div>`).join('');somaF()}
+const validas=()=>linhas.filter(l=>T(l.tinta)&&num(l.qtd)>0).map(l=>{const t=T(l.tinta);return{tinta:t.id,nome:rot(t),cor:hex(t.cor),un:t.un==='kg'?'kg':'L',qtd:litros(l),em:l.em==='lata'?'lata':'L'}});
+function somaF(){const v=validas();$('soma').innerHTML=v.length?v.map(l=>{const t=T(l.tinta),e=eq(t,l.qtd);return l.em==='lata'?`<span class="eq">${esc(l.nome)}: ${conta(Math.round(l.qtd/tam(t)*1000)/1000,tam(t))}</span>`:e?`<span class="eq">${esc(l.nome)}: ${fq(l.qtd)} ${l.un} equivale a ${esc(e)}</span>`:''}).join('')+'Total: '+esc(somaU(v)):''}
+$('linhas').oninput=e=>{const{i,k}=e.target.dataset;if(k){linhas[i][k]=e.target.value;if(k==='em'){ult=e.target.value;try{localStorage.setItem('tintas-em',ult)}catch{}}somaF()}};
+$('linhas').onclick=e=>{const r=e.target.dataset.r;if(r!=null){linhas.splice(r,1);if(!linhas.length)linhas=[nova()];desLinhas()}};
+$('maisLin').onclick=()=>{linhas.push(nova());desLinhas();$('linhas').lastElementChild.firstElementChild.focus()};
 const campos=['pItem','pObra','pPintor','pPecas','pArea','pData','pObs'];
-function limpaP(){edP=null;campos.forEach(c=>{if(!['pObra','pPintor'].includes(c))$(c).value=''});$('pPecas').value='1';linhas=[{tinta:'',qtd:''}];$('fpT').textContent='O que foi pintado?';$('pOk').textContent='Salvar pintura';$('pCanc').hidden=true;desLinhas()}
+function limpaP(){edP=null;campos.forEach(c=>{if(!['pObra','pPintor'].includes(c))$(c).value=''});$('pPecas').value='1';linhas=[nova()];$('fpT').textContent='O que foi pintado?';$('pOk').textContent='Salvar pintura';$('pCanc').hidden=true;desLinhas()}
 $('pCanc').onclick=limpaP;
 $('fp').onsubmit=async e=>{e.preventDefault();
  if(linhas.some(l=>(l.tinta||l.qtd)&&!(l.tinta&&num(l.qtd)>0)))return toast('Confira as tintas: escolha a tinta e uma quantidade maior que zero.');
@@ -254,7 +256,7 @@ $('fe').onsubmit=async e=>{e.preventDefault();const t=T($('eTinta').value),q=num
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id,k}=b.dataset;
  if(a==='novaTinta')abreT();if(a==='editT')abreT(T(id));if(a==='outraMarca')abreT(null,T(id));if(a==='vis'){vis=id;try{localStorage.setItem('tintas-vis',id)}catch{}estoque()}if(a==='entrada')abreE(id);if(a==='fechar')b.closest('dialog').close();if(a==='exemplo')exemplo();
- if(a==='editP'){const p=D.pinturas.find(x=>x.id===id);if(!p)return;edP=p;const s=v=>String(v||'').replace('.',',');$('pItem').value=p.item;$('pObra').value=p.obra||'';$('pPintor').value=p.pintor||'';$('pPecas').value=s(p.pecas);$('pArea').value=s(p.area);$('pData').value=p.data;$('pObs').value=p.obs||'';linhas=(p.linhas||[]).map(l=>({tinta:l.tinta,qtd:s(l.qtd)}));$('fpT').textContent='Editar pintura';$('pOk').textContent='Salvar alteração';$('pCanc').hidden=false;desLinhas();location.hash='registrar'}
+ if(a==='editP'){const p=D.pinturas.find(x=>x.id===id);if(!p)return;edP=p;const s=v=>String(v||'').replace('.',',');$('pItem').value=p.item;$('pObra').value=p.obra||'';$('pPintor').value=p.pintor||'';$('pPecas').value=s(p.pecas);$('pArea').value=s(p.area);$('pData').value=p.data;$('pObs').value=p.obs||'';linhas=(p.linhas||[]).map(l=>({tinta:l.tinta,em:l.em==='lata'&&T(l.tinta)?'lata':'L',qtd:s(l.em==='lata'&&T(l.tinta)?Math.round(l.qtd/tam(T(l.tinta))*1000)/1000:l.qtd)}));$('fpT').textContent='Editar pintura';$('pOk').textContent='Salvar alteração';$('pCanc').hidden=false;desLinhas();location.hash='registrar'}
  if(a==='del'){const x=D[k].find(y=>y.id===id);if(x&&await grava(k,id,null))toast('Registro excluído.',()=>grava(k,id,x))}});
 
 function planilha(){const L=ordem(),tb=$('plan').tBodies[0];
