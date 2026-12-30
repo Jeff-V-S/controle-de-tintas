@@ -38,12 +38,13 @@ main{padding-block:28px 72px}
 <style>
 #alerta{background:var(--com);color:#1d1817;padding-block:11px;font-weight:600}#alerta.cri{background:var(--cri);color:#fff}#alerta a{color:inherit;margin-left:10px}
 .sit{display:inline-block;padding:3px 10px;border-radius:4px;font-weight:700;font-size:15px}.sit.critico{background:var(--cri);color:#fff}.sit.comprar{background:var(--com);color:#1d1817}
-#plan{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#plan th,#plan td{border:1px solid var(--line);padding:8px 12px;text-align:left}#plan thead th{background:var(--navy);color:#fff;font-size:15px;line-height:1.25}
-#plan tbody th{font-weight:600;overflow-wrap:anywhere}#plan i{display:inline-block;width:18px;height:18px;border:1px solid var(--metal);border-radius:3px;vertical-align:-3px;margin-right:8px}
-#plan .q{padding:0;width:150px;background:var(--soft)}#plan .q input{border:0;border-radius:0;background:none;height:48px;font-weight:700;font-size:18px}
-#plan small{display:none;font-weight:400;color:var(--mut);font-size:13px}
-@media(max-width:600px){#plan th,#plan td{padding:8px 6px;font-size:14px}#plan .l{display:none}#plan small{display:block}#plan .q{width:78px}#plan .q input{padding:0 6px}#plan thead th{font-size:13px}.sit{padding:3px 6px;font-size:13px}#plan i{width:14px;height:14px;margin-right:5px}}
+.plan{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.plan th,.plan td{border:1px solid var(--line);padding:8px 12px;text-align:left}.plan thead th{background:var(--navy);color:#fff;font-size:15px;line-height:1.25}
+.plan tbody th{font-weight:600;overflow-wrap:anywhere}.plan i{display:inline-block;width:18px;height:18px;border:1px solid var(--metal);border-radius:3px;vertical-align:-3px;margin-right:8px}
+.plan .q{padding:0;width:150px;background:var(--soft)}.plan .q input{border:0;border-radius:0;background:none;height:48px;font-weight:700;font-size:18px}
+.plan small{display:none;font-weight:400;color:var(--mut);font-size:13px}
+@media(max-width:600px){.plan th,.plan td{padding:8px 6px;font-size:14px}.plan .l{display:none}.plan small{display:block}.plan .q{width:78px}.plan .q input{padding:0 6px}.plan thead th{font-size:13px}.sit{padding:3px 6px;font-size:13px}.plan i{width:14px;height:14px;margin-right:5px}}
+#planS :is(th,td):is(:nth-child(3),:nth-child(5)){display:none}
 </style>
 <div id="alerta" role="status" hidden><div class="w"><span></span><a href="#planilha">Ver na planilha</a></div></div>
 <main class="w">
@@ -127,9 +128,13 @@ dialog::backdrop{background:#000a}dialog .g{margin-bottom:18px;align-items:end}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#1d1817;color:#fff;border:1px solid #77716e;padding:6px 16px;border-radius:4px;display:flex;align-items:center;gap:8px;min-height:48px}
 #toast button{color:#7fdcee}
 </style>
-<section id="v-planilha" hidden><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Planilha do estoque</h2><div class="row"><button id="csvE" hidden>Baixar planilha (CSV)</button><button data-a="novaTinta">Cadastrar tinta</button></div></div>
-<p class="mut" style="margin:0 0 16px">Mude o número na coluna Quantidade e o estoque muda junto. Latas: 20 ou menos é Comprar, 15 ou menos é Crítico. Sprays: 10 ou menos é Comprar, 8 ou menos é Crítico.</p>
-<table id="plan"><thead><tr><th scope="col">Tinta</th><th scope="col" class="l">Marca</th><th scope="col" class="l">Litros por lata</th><th scope="col">Quantidade</th><th scope="col">Total (L)</th><th scope="col">Situação</th></tr></thead><tbody></tbody></table></section>
+<section id="v-planilha" hidden><p class="mut" style="margin:0 0 20px">Mude o número na coluna Quantidade e o estoque muda junto.</p>
+<div id="bL" style="margin-bottom:44px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Planilha das latas</h2><div class="row"><button id="csvE" hidden>Baixar latas (CSV)</button><button data-a="novaTinta">Cadastrar tinta</button></div></div>
+<p class="mut" style="margin:0 0 14px">20 latas ou menos é Comprar, 15 ou menos é Crítico.</p>
+<table id="plan" class="plan"><thead><tr><th scope="col">Tinta</th><th scope="col" class="l">Marca</th><th scope="col" class="l">Litros por lata</th><th scope="col">Quantidade</th><th scope="col">Total (L)</th><th scope="col">Situação</th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Planilha dos sprays</h2><div class="row"><button id="csvS" hidden>Baixar sprays (CSV)</button><button data-a="novoSpray">Cadastrar spray</button></div></div>
+<p class="mut" style="margin:0 0 14px">10 sprays ou menos é Comprar, 8 ou menos é Crítico.</p>
+<table id="planS" class="plan"><thead><tr><th scope="col">Spray</th><th scope="col" class="l">Marca</th><th scope="col">Litros</th><th scope="col">Quantidade</th><th scope="col">Total</th><th scope="col">Situação</th></tr></thead><tbody></tbody></table><p id="semS" hidden>Nenhum spray cadastrado ainda.</p></section>
 
 <section id="v-historico" hidden><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Histórico</h2><button id="csv" hidden>Baixar planilha (CSV)</button></div>
 <label style="max-width:420px">Buscar<input id="hBu" type="search" placeholder="Item, construtora, pintor ou tinta"></label><div id="hist" style="margin-top:12px"></div><button id="hMais" hidden style="margin-top:16px">Mostrar mais</button></section>
@@ -268,24 +273,27 @@ $('fe').onsubmit=async e=>{e.preventDefault();const t=T($('eTinta').value),q=num
  if(await grava('entradas',nid(),{tinta:t.id,nome:rot(t),un:t.un,qtd:Math.round(q*tam(t)*1000)/1000,data:$('eData').value||iso(),criado:Date.now()})){$('dE').close();toast('Entrada salva: '+fq(q)+pal(q,t)+' de '+rot(t)+'.')}};
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id,k}=b.dataset;
- if(a==='novaTinta')abreT();if(a==='editT')abreT(T(id));if(a==='outraMarca')abreT(null,T(id));if(a==='vis'){vis=id;try{localStorage.setItem('tintas-vis',id)}catch{}estoque()}if(a==='entrada')abreE(id);if(a==='fechar')b.closest('dialog').close();if(a==='exemplo')exemplo();
+ if(a==='novaTinta')abreT();if(a==='novoSpray'){abreT();$('tTipo').value='spray';eqT()}if(a==='editT')abreT(T(id));if(a==='outraMarca')abreT(null,T(id));if(a==='vis'){vis=id;try{localStorage.setItem('tintas-vis',id)}catch{}estoque()}if(a==='entrada')abreE(id);if(a==='fechar')b.closest('dialog').close();if(a==='exemplo')exemplo();
  if(a==='editP'){const p=D.pinturas.find(x=>x.id===id);if(!p)return;edP=p;const s=v=>String(v||'').replace('.',',');$('pItem').value=p.item;$('pObra').value=p.obra||'';$('pPintor').value=p.pintor||'';$('pPecas').value=s(p.pecas);$('pArea').value=s(p.area);$('pData').value=p.data;$('pObs').value=p.obs||'';linhas=(p.linhas||[]).map(l=>({tinta:l.tinta,em:l.em==='lata'&&T(l.tinta)?'lata':'L',qtd:s(l.em==='lata'&&T(l.tinta)?Math.round(l.qtd/tam(T(l.tinta))*1000)/1000:l.qtd)}));$('fpT').textContent='Editar pintura';$('pOk').textContent='Salvar alteração';$('pCanc').hidden=false;desLinhas();location.hash='registrar'}
  if(a==='del'){const x=D[k].find(y=>y.id===id);if(x&&await grava(k,id,null))toast('Registro excluído.',()=>grava(k,id,x))}});
 
-function planilha(){const L=ordem(),tb=$('plan').tBodies[0];
+function planilha(){for(const[k,sp]of[['plan',false],['planS',true]]){const L=ordem().filter(t=>ehS(t)===sp),tb=$(k).tBodies[0];
  if([...tb.rows].map(x=>x.dataset.id).join()!==L.map(t=>t.id).join())tb.innerHTML=L.map(t=>`<tr data-id="${esc(t.id)}"><th scope="row"></th><td class="l"></td><td class="l"></td><td class="q"><input id="q-${esc(t.id)}" inputmode="decimal" autocomplete="off"></td><td></td><td><span></span></td></tr>`).join('');
  L.forEach((t,i)=>{const c=tb.rows[i].cells,n=nivel(t),q=c[3].firstChild;c[0].innerHTML=`<i style="background:${hex(t.cor)}"></i>${esc(t.nome)}<small>${esc(mk(t))}, ${ehS(t)?'spray':'lata de '+fq(tam(t))+' L'}</small>`;c[1].textContent=mk(t);c[2].textContent=ehS(t)?'Spray':fq(tam(t));
   q.setAttribute('aria-label','Quantidade de '+rot(t));if(q!==document.activeElement||q.dataset.ok)q.value=est(t.id);delete q.dataset.ok;c[4].textContent=ehS(t)?'-':fq(saldo(t.id));c[5].firstChild.className='sit '+n;c[5].firstChild.textContent=NOME[n]})}
+ const sp=D.tintas.some(ehS);$('planS').hidden=!sp;$('semS').hidden=sp;$('bL').hidden=D.tintas.every(ehS)}
 function alerta(v){const c=D.tintas.filter(t=>nivel(t)==='critico'),m=D.tintas.filter(t=>nivel(t)==='comprar'),l=a=>a.slice(0,3).map(t=>rot(t)+' ('+est(t.id)+')').join(', ')+(a.length>3?' e mais '+(a.length-3):'');
  $('alerta').hidden=!['estoque','planilha'].includes(v)||!c.length&&!m.length;$('alerta').className=c.length?'cri':'';$('alerta').querySelector('span').textContent=[c.length?'Crítico: '+l(c)+'.':'',m.length?'Comprar: '+l(m)+'.':''].filter(Boolean).join(' ')}
 let fila=Promise.resolve();
-$('plan').onchange=e=>{const i=e.target,id=i.closest('tr').dataset.id,v=i.value.trim();fila=fila.then(async()=>{const t=T(id);if(!t)return;const q=num(v);
+$('plan').onchange=$('planS').onchange=e=>{const i=e.target,id=i.closest('tr').dataset.id,v=i.value.trim();fila=fila.then(async()=>{const t=T(id);if(!t)return;const q=num(v);
  if(!v||!(q>=0)){i.value=est(id);return toast('Digite um número, como 25 ou 12,5.')}
  if(v===est(id))return;const dif=Math.round((q*tam(t)-saldo(id))*1000)/1000,k=nid(),antes=nivel(t);if(!dif)return i.value=est(id);
  i.dataset.ok=1;if(await grava('entradas',k,{tinta:id,nome:rot(t),un:t.un,qtd:dif,data:iso(),criado:Date.now(),ajuste:true})){const n=nivel(T(id)||t);toast(rot(t)+': '+fq(q)+pal(q,t)+' no estoque.'+(n&&n!==antes?(n==='critico'?' Nível crítico!':' Hora de comprar.'):''),()=>grava('entradas',k,null))}else i.value=est(id)})};
-$('plan').onkeydown=e=>{const d={Enter:1,ArrowDown:1,ArrowUp:-1}[e.key];if(!d||e.target.tagName!=='INPUT')return;e.preventDefault();const a=[...$('plan').querySelectorAll('input')],p=a[a.indexOf(e.target)+d];p?(p.focus(),p.select()):e.target.blur()};
-$('csvE').onclick=async()=>{if(!D.tintas.length)return toast('Ainda não há tintas cadastradas.');const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
- try{await downloads.save({filename:'estoque-de-tintas-'+iso()+'.csv',data:'\ufeff'+[['Tinta','Marca','Tipo','Litros por lata','Quantidade','Total (L)','Situação'],...ordem().map(t=>[t.nome,t.marca||'',ehS(t)?'Spray':'Lata',ehS(t)?'':String(tam(t)).replace('.',','),est(t.id),ehS(t)?'':String(Math.round(saldo(t.id)*100)/100).replace('.',','),NOME[nivel(t)]])].map(a=>a.map(q).join(';')).join('\r\n')})}catch(e){toast('A planilha não foi baixada.')}};
+$('plan').onkeydown=$('planS').onkeydown=e=>{const d={Enter:1,ArrowDown:1,ArrowUp:-1}[e.key];if(!d||e.target.tagName!=='INPUT')return;e.preventDefault();const a=[...e.currentTarget.querySelectorAll('input')],p=a[a.indexOf(e.target)+d];p?(p.focus(),p.select()):e.target.blur()};
+const baixa=async sp=>{const L=ordem().filter(t=>ehS(t)===sp);if(!L.length)return toast('Ainda não há '+(sp?'sprays':'latas')+' para baixar.');const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},v=n=>String(Math.round(n*100)/100).replace('.',',');
+ const X=sp?[['Spray','Marca','Quantidade','Situação'],...L.map(t=>[t.nome,t.marca||'',est(t.id),NOME[nivel(t)]])]:[['Tinta','Marca','Litros por lata','Quantidade','Total (L)','Situação'],...L.map(t=>[t.nome,t.marca||'',v(tam(t)),est(t.id),v(saldo(t.id)),NOME[nivel(t)]])];
+ try{await downloads.save({filename:'estoque-de-'+(sp?'sprays-':'latas-')+iso()+'.csv',data:'\ufeff'+X.map(a=>a.map(q).join(';')).join('\r\n')})}catch(e){toast('A planilha não foi baixada.')}};
+$('csvE').onclick=()=>baixa(false);$('csvS').onclick=()=>baixa(true);
 
 function construtoras(){const nome=ps=>ps[0].obra||'Sem construtora',ord=G=>G.sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])),se=$('oCo'),at=se.value,todas=ord(grupos(D.pinturas,p=>norm(p.obra)));
  se.innerHTML='<option value="">Todas</option>'+todas.map(([k,ps])=>`<option value="c:${esc(k)}">${esc(nome(ps))}</option>`).join('');se.value=at;if(se.selectedIndex<0)se.value='';
@@ -317,7 +325,7 @@ hot?.ready?hot.ready(volta):volta(hot?.data);
 
 (async()=>{
  const uso=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
- uso('downloads').then(d=>{downloads=d;$('csv').hidden=$('csvE').hidden=!d});
+ uso('downloads').then(d=>{downloads=d;$('csv').hidden=$('csvE').hidden=$('csvS').hidden=!d});
  const lento=setTimeout(()=>{if(!demo)aviso('Os dados estão demorando para chegar. Confira a internet.')},10000);
  db=await uso('db');
  if(!db){clearTimeout(lento);pronto=true;if(!demo)aviso('Não foi possível abrir os dados. Recarregue a página.');return pinta()}
