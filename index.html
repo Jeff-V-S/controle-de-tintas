@@ -276,8 +276,8 @@ function planilha(){const L=ordem(),tb=$('plan').tBodies[0];
  if([...tb.rows].map(x=>x.dataset.id).join()!==L.map(t=>t.id).join())tb.innerHTML=L.map(t=>`<tr data-id="${esc(t.id)}"><th scope="row"></th><td class="l"></td><td class="l"></td><td class="q"><input id="q-${esc(t.id)}" inputmode="decimal" autocomplete="off"></td><td></td><td><span></span></td></tr>`).join('');
  L.forEach((t,i)=>{const c=tb.rows[i].cells,n=nivel(t),q=c[3].firstChild;c[0].innerHTML=`<i style="background:${hex(t.cor)}"></i>${esc(t.nome)}<small>${esc(mk(t))}, ${ehS(t)?'spray':'lata de '+fq(tam(t))+' L'}</small>`;c[1].textContent=mk(t);c[2].textContent=ehS(t)?'Spray':fq(tam(t));
   q.setAttribute('aria-label','Quantidade de '+rot(t));if(q!==document.activeElement||q.dataset.ok)q.value=est(t.id);delete q.dataset.ok;c[4].textContent=ehS(t)?'-':fq(saldo(t.id));c[5].firstChild.className='sit '+n;c[5].firstChild.textContent=NOME[n]})}
-function alerta(){const c=D.tintas.filter(t=>nivel(t)==='critico'),m=D.tintas.filter(t=>nivel(t)==='comprar'),l=a=>a.slice(0,3).map(t=>rot(t)+' ('+est(t.id)+')').join(', ')+(a.length>3?' e mais '+(a.length-3):'');
- $('alerta').hidden=!c.length&&!m.length;$('alerta').className=c.length?'cri':'';$('alerta').querySelector('span').textContent=[c.length?'Crítico: '+l(c)+'.':'',m.length?'Comprar: '+l(m)+'.':''].filter(Boolean).join(' ')}
+function alerta(v){const c=D.tintas.filter(t=>nivel(t)==='critico'),m=D.tintas.filter(t=>nivel(t)==='comprar'),l=a=>a.slice(0,3).map(t=>rot(t)+' ('+est(t.id)+')').join(', ')+(a.length>3?' e mais '+(a.length-3):'');
+ $('alerta').hidden=!['estoque','planilha'].includes(v)||!c.length&&!m.length;$('alerta').className=c.length?'cri':'';$('alerta').querySelector('span').textContent=[c.length?'Crítico: '+l(c)+'.':'',m.length?'Comprar: '+l(m)+'.':''].filter(Boolean).join(' ')}
 let fila=Promise.resolve();
 $('plan').onchange=e=>{const i=e.target,id=i.closest('tr').dataset.id,v=i.value.trim();fila=fila.then(async()=>{const t=T(id);if(!t)return;const q=num(v);
  if(!v||!(q>=0)){i.value=est(id);return toast('Digite um número, como 25 ou 12,5.')}
@@ -297,7 +297,7 @@ $('oCo').onchange=$('oPer').onchange=construtoras;
 const TEL=['registrar','construtoras','consumo','estoque','planilha','historico'];
 function pinta(){if(!pronto&&!demo)return;$('carga').hidden=true;const h=location.hash.slice(1),cor=/^(cor|spray)-/.test(h)?h:'',v=cor?'estoque':TEL.includes(h)?h:'registrar',vz=!D.tintas.length&&!D.pinturas.length;
  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- $('v-vazio').hidden=!vz;TEL.forEach(t=>$('v-'+t).hidden=vz||t!==v||!!cor);$('v-cor').hidden=vz||!cor;alerta();if(vz)return;if(cor)return detalhe(cor);
+ $('v-vazio').hidden=!vz;TEL.forEach(t=>$('v-'+t).hidden=vz||t!==v||!!cor);$('v-cor').hidden=vz||!cor;alerta(v);if(vz)return;if(cor)return detalhe(cor);
  if(v==='registrar'){$('latas1').innerHTML=porCor(ordem());if(!$('linhas').contains(document.activeElement))desLinhas();for(const[i,c,f]of[['dItem','item',[]],['dObra','obra',['MRV','Direcional','Capital']],['dPintor','pintor',[]]])$(i).innerHTML=[...new Map([...f,...D.pinturas.map(p=>p[c]).filter(Boolean)].map(x=>[norm(x),x])).values()].map(x=>`<option value="${esc(x)}">`).join('')}
  if(v==='construtoras')construtoras();if(v==='consumo')consumo();if(v==='estoque')estoque();if(v==='planilha')planilha();if(v==='historico')historia()}
 addEventListener('hashchange',()=>{pinta();if(/^#(cor|spray)-/.test(location.hash))scrollTo(0,0)});
