@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Controle de tintas</title>
-<meta name="claude:search" content="Controle de consumo de tinta de uma serralheria. A pessoa registra cada item pintado com as tintas e quantidades gastas, lança entradas de lata e vê o consumo por item, obra, tinta ou pintor. Mostra as tintas como latas coloridas que abrem a quantidade de cada marca com o nível do estoque, sob uma faixa azul-marinho com a logo da empresa. Uma aba separa os itens pintados por construtora. Controla também sprays, desenhados como as latas. Converte litros em latas, tem uma planilha de estoque editável e avisa quando é hora de comprar. Também: estoque de tinta, planilha de pintura, gasto de material.">
+<meta name="claude:search" content="Controle de consumo de tinta de uma serralheria. A pessoa registra cada item pintado com as tintas e quantidades gastas, lança entradas de lata e vê o consumo por item, obra, tinta ou pintor. Mostra as tintas como latas coloridas que abrem a quantidade de cada marca com o nível do estoque, sob uma faixa azul-marinho com a logo da empresa. Uma aba separa os itens pintados por construtora. Controla também sprays, desenhados como as latas, e produtos químicos, desenhados como bombonas. Converte litros em latas, tem uma planilha de estoque editável e avisa quando é hora de comprar. Também: estoque de tinta, planilha de pintura, gasto de material.">
 <meta name="robots" content="noindex"><link rel="icon" href="logo.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Saira+Stencil+One&display=swap">
 <style>
@@ -72,7 +72,7 @@ a.lata{display:block;color:inherit;text-decoration:none;padding:8px 4px;border-r
 @media(max-width:760px){.duas,.vazio{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="v-vazio" hidden><div class="vazio"><div><h2>Comece cadastrando as tintas</h2>
-<p>Cadastre cada tinta, spray, primer e solvente que a pintura usa. Depois é só registrar o que foi gasto em cada portão, grade ou equipamento.</p>
+<p>Cadastre cada tinta, spray, primer e produto químico que a pintura usa. Depois é só registrar o que foi gasto em cada portão, grade ou equipamento.</p>
 <div class="row"><button class="p" data-a="novaTinta">Cadastrar primeira tinta</button><button data-a="exemplo">Ver com dados de exemplo</button></div></div>
 <div class="prat" id="latasVazio" aria-hidden="true"></div></div></section>
 
@@ -85,7 +85,7 @@ a.lata{display:block;color:inherit;text-decoration:none;padding:8px 4px;border-r
 <label>Área pintada (m², opcional)<input id="pArea" inputmode="decimal"></label>
 <label>Data (vazia = hoje)<input id="pData" type="date"></label>
 <label>Observação<input id="pObs" maxlength="200"></label></div>
-<fieldset><legend>Tintas gastas</legend><div id="linhas"></div><button type="button" id="maisLin">Adicionar outra tinta</button></fieldset>
+<fieldset><legend>Tintas e produtos gastos</legend><div id="linhas"></div><button type="button" id="maisLin">Adicionar outro</button></fieldset>
 <p class="soma" id="soma" aria-live="polite"></p>
 <div class="row"><button class="p" id="pOk">Salvar pintura</button><button type="button" class="t" id="pCanc" hidden>Cancelar edição</button></div>
 <datalist id="dItem"></datalist><datalist id="dObra"></datalist><datalist id="dPintor"></datalist></form>
@@ -113,8 +113,8 @@ a.lata{display:block;color:inherit;text-decoration:none;padding:8px 4px;border-r
 <label>Buscar<input id="cBu" type="search" placeholder="Portão, MRV…"></label></div>
 <dl class="nums" id="nums"></dl><div id="barras"></div></section>
 
-<section id="v-estoque" hidden><div class="row" style="justify-content:space-between;margin-bottom:20px"><h2 style="margin:0">Estoque</h2><div class="row"><button class="p" data-a="entrada">Lançar entrada</button><button data-a="novaTinta">Cadastrar tinta</button></div></div>
-<div class="row" style="margin-bottom:20px"><div class="vp" role="group" aria-label="Separar as tintas"><button data-a="vis" data-id="cor">Por cor</button><button data-a="vis" data-id="marca">Por marca</button></div><span class="mut">Clique na lata para ver a quantidade de cada marca.</span></div>
+<section id="v-estoque" hidden><div class="row" style="justify-content:space-between;margin-bottom:20px"><h2 style="margin:0">Estoque</h2><div class="row"><button class="p" data-a="entrada">Lançar entrada</button><button data-a="novaTinta">Cadastrar</button></div></div>
+<div class="row" style="margin-bottom:20px"><div class="vp" role="group" aria-label="Separar as tintas"><button data-a="vis" data-id="cor">Por cor</button><button data-a="vis" data-id="marca">Por marca</button></div><span class="mut">Clique na figura para ver a quantidade de cada marca.</span></div>
 <div id="latas2"></div></section>
 
 <section id="v-cor" hidden><a href="#estoque" style="color:var(--link);font-weight:600;display:inline-block;padding:8px 0">← Voltar ao estoque</a><div id="det"></div></section>
@@ -134,22 +134,25 @@ dialog::backdrop{background:#000a}dialog .g{margin-bottom:18px;align-items:end}
 <table id="plan" class="plan"><thead><tr><th scope="col">Tinta</th><th scope="col" class="l">Marca</th><th scope="col" class="l">Litros por lata</th><th scope="col">Quantidade</th><th scope="col">Total (L)</th><th scope="col">Situação</th></tr></thead><tbody></tbody></table></div>
 <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Planilha dos sprays</h2><div class="row"><button id="csvS" hidden>Baixar sprays (CSV)</button><button data-a="novoSpray">Cadastrar spray</button></div></div>
 <p class="mut" style="margin:0 0 14px">10 sprays ou menos é Comprar, 8 ou menos é Crítico.</p>
-<table id="planS" class="plan"><thead><tr><th scope="col">Spray</th><th scope="col" class="l">Marca</th><th scope="col">Litros</th><th scope="col">Quantidade</th><th scope="col">Total</th><th scope="col">Situação</th></tr></thead><tbody></tbody></table><p id="semS" hidden>Nenhum spray cadastrado ainda.</p></section>
+<table id="planS" class="plan"><thead><tr><th scope="col">Spray</th><th scope="col" class="l">Marca</th><th scope="col">Litros</th><th scope="col">Quantidade</th><th scope="col">Total</th><th scope="col">Situação</th></tr></thead><tbody></tbody></table><p id="semS" hidden>Nenhum spray cadastrado ainda.</p>
+<div class="row" style="justify-content:space-between;margin:44px 0 8px"><h2 style="margin:0">Planilha dos produtos químicos</h2><div class="row"><button id="csvQ" hidden>Baixar químicos (CSV)</button><button data-a="novoQuim">Cadastrar produto químico</button></div></div>
+<p class="mut" style="margin:0 0 14px">A quantidade é em unidades. Aparece Crítico quando acaba.</p>
+<table id="planQ" class="plan"><thead><tr><th scope="col">Produto</th><th scope="col" class="l">Marca</th><th scope="col" class="l">Litros por unidade</th><th scope="col">Quantidade</th><th scope="col">Total (L)</th><th scope="col">Situação</th></tr></thead><tbody></tbody></table><p id="semQ" hidden>Nenhum produto químico cadastrado ainda.</p></section>
 
 <section id="v-historico" hidden><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Histórico</h2><button id="csv" hidden>Baixar planilha (CSV)</button></div>
 <label style="max-width:420px">Buscar<input id="hBu" type="search" placeholder="Item, construtora, pintor ou tinta"></label><div id="hist" style="margin-top:12px"></div><button id="hMais" hidden style="margin-top:16px">Mostrar mais</button></section>
 </main>
 
 <dialog id="dT" aria-labelledby="dTT"><form id="ft" autocomplete="off"><h2 id="dTT">Cadastrar tinta</h2><div class="g">
-<label class="f">Tipo<select id="tTipo"><option value="lata">Lata</option><option value="spray">Spray</option></select></label>
-<label class="f">Nome da tinta<input id="tNome" required maxlength="80" placeholder="Amarelo"></label>
+<label class="f">Tipo<select id="tTipo"><option value="lata">Lata</option><option value="spray">Spray</option><option value="quim">Produto químico</option></select></label>
+<label class="f"><span id="tNomeT">Nome da tinta</span><input id="tNome" required maxlength="80" placeholder="Amarelo"></label>
 <label class="f">Marca<input id="tMarca" list="dMarca" maxlength="60" placeholder="Iquine"></label><datalist id="dMarca"></datalist>
-<label class="f">Cor<input id="tCor" type="color" value="#3a3a3a" style="padding:4px"></label>
-<label id="tLataL">Litros em cada lata<input id="tLata" inputmode="decimal" placeholder="3,6"></label>
+<label class="f" id="tCorL">Cor<input id="tCor" type="color" value="#3a3a3a" style="padding:4px"></label>
+<label id="tLataL"><span id="tLataT">Litros em cada lata</span><input id="tLata" inputmode="decimal" placeholder="3,6"></label>
 <label><span id="tIniT">Quantidade de latas no estoque</span><input id="tIni" inputmode="decimal" placeholder="0"></label></div><p id="tEq" class="mut" aria-live="polite"></p>
-<div class="row"><button class="p">Salvar tinta</button><button type="button" data-a="fechar">Cancelar</button><button type="button" class="t" id="tDel" hidden>Excluir tinta</button></div></form></dialog>
-<dialog id="dE" aria-labelledby="dET"><form id="fe" autocomplete="off"><h2 id="dET">Lançar entrada de tinta</h2><div class="g">
-<label class="f">Tinta<select id="eTinta"></select></label>
+<div class="row"><button class="p">Salvar</button><button type="button" data-a="fechar">Cancelar</button><button type="button" class="t" id="tDel" hidden>Excluir</button></div></form></dialog>
+<dialog id="dE" aria-labelledby="dET"><form id="fe" autocomplete="off"><h2 id="dET">Lançar entrada</h2><div class="g">
+<label class="f">Tinta ou produto<select id="eTinta"></select></label>
 <label><span id="eQtdT">Quantidade de latas</span><input id="eQtd" inputmode="decimal" required></label>
 <label>Data (vazia = hoje)<input id="eData" type="date"></label></div><p id="eEq" class="mut" aria-live="polite"></p>
 <div class="row"><button class="p">Salvar entrada</button><button type="button" data-a="fechar">Cancelar</button></div></form></dialog>
@@ -166,20 +169,20 @@ const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888',norm=s=>String(s??'').toLower
 const vazio=()=>({tintas:[],pinturas:[],entradas:[]});
 let db=null,real=vazio(),D=real,demo=false,pronto=false,edP=null,edT=null,lim=100,downloads=null;
 let ult='L';try{ult=localStorage.getItem('tintas-em')==='lata'?'lata':'L'}catch{}
-const nova=()=>({tinta:'',qtd:'',em:ult}),optEm=l=>ehS(T(l.tinta))?'<option value="un">Sprays</option>':`<option value="lata"${l.em==='lata'?' selected':''}>Latas</option><option value="L"${l.em==='lata'?'':' selected'}>Litros</option>`,litros=l=>l.em==='lata'&&!ehS(T(l.tinta))?Math.round(num(l.qtd)*tam(T(l.tinta))*1000)/1000:num(l.qtd);
+const nova=()=>({tinta:'',qtd:'',em:ult}),optEm=l=>ehS(T(l.tinta))?'<option value="un">Sprays</option>':`<option value="lata"${l.em==='lata'?' selected':''}>${ehQ(T(l.tinta))?'Unidades':'Latas'}</option><option value="L"${l.em==='lata'?'':' selected'}>Litros</option>`,litros=l=>l.em==='lata'&&!ehS(T(l.tinta))?Math.round(num(l.qtd)*tam(T(l.tinta))*1000)/1000:num(l.qtd);
 let linhas=[nova()];
-const T=id=>D.tintas.find(t=>t.id===id),ehS=t=>t?.un==='un',rot=t=>t.nome+(t.marca?' - '+t.marca:'')+(ehS(t)?' (spray)':''),nomeT=l=>T(l.tinta)?rot(T(l.tinta)):l.nome||'Tinta excluída';
-const chave=n=>norm(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tinta',mk=t=>t.marca||'Sem marca',gk=t=>(ehS(t)?'spray-':'cor-')+chave(t.nome),pal=(q,t)=>(ehS(t)?' spray':' lata')+(q<1.95?'':'s');
+const T=id=>D.tintas.find(t=>t.id===id),ehS=t=>t?.un==='un',ehQ=t=>t?.tipo==='quimico',tp=t=>ehQ(t)?'quim':ehS(t)?'spray':'lata',TP=['lata','spray','quim'],rot=t=>t.nome+(t.marca?' - '+t.marca:'')+(ehS(t)?' (spray)':ehQ(t)?' (químico)':''),nomeT=l=>T(l.tinta)?rot(T(l.tinta)):l.nome||'Tinta excluída';
+const chave=n=>norm(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tinta',mk=t=>t.marca||'Sem marca',gk=t=>(ehS(t)?'spray-':ehQ(t)?'quimico-':'cor-')+chave(t.nome),pal=(q,t)=>(ehS(t)?' spray':ehQ(t)?' unidade':' lata')+(q<1.95?'':'s');
 const somaU=ls=>{const u={};ls.forEach(l=>{const k=l.un==='kg'?'kg':ehS(l)?'un':'L';u[k]=(u[k]||0)+(+l.qtd||0)});return Object.entries(u).map(([k,v])=>fq(v)+(k==='un'?pal(v,{un:k}):' '+k)).join(' + ')||'0 L'};
 const saldo=id=>D.entradas.reduce((s,e)=>s+(e.tinta===id?+e.qtd||0:0),0)-D.pinturas.reduce((s,p)=>s+(p.linhas||[]).reduce((a,l)=>a+(l.tinta===id?+l.qtd||0:0),0),0);
 
 const tam=t=>+t?.lata>0?+t.lata:t?.un==='kg'?0:3.6;
 const nl=(x,t)=>x<.05?'menos de 0,1'+pal(0,t):x.toLocaleString('pt-BR',{maximumFractionDigits:1})+pal(x,t);
-const eq=(t,q)=>{if(ehS(t))return'';const m=tam(t);return m&&q>0?nl(q/m)+' de '+fq(m)+' '+(t?.un==='kg'?'kg':'L'):''};
-const ql=l=>{if(ehS(l))return fq(l.qtd)+pal(l.qtd,l);const t=T(l.tinta)||l,m=tam(t);return fq(l.qtd)+' '+(l.un==='kg'?'kg':'L')+(m&&+l.qtd>0?' ('+nl(l.qtd/m)+')':'')};
-const LIM={lata:[20,15],spray:[10,8]},qlat=t=>Math.round(saldo(t.id)/tam(t)*100)/100;
-const nivel=t=>{const q=qlat(t),[co,cr]=LIM[ehS(t)?'spray':'lata'];return q<=cr?'critico':q<=co?'comprar':''},NOME={critico:'Crítico',comprar:'Comprar','':'Normal'};
-const ordem=()=>[...D.tintas].sort((a,b)=>ehS(a)-ehS(b)||String(a.nome).localeCompare(String(b.nome),'pt-BR')||mk(a).localeCompare(mk(b),'pt-BR'));
+const eq=(t,q)=>{if(ehS(t))return'';const m=tam(t);return m&&q>0?nl(q/m,t)+' de '+fq(m)+' '+(t?.un==='kg'?'kg':'L'):''};
+const ql=l=>{if(ehS(l))return fq(l.qtd)+pal(l.qtd,l);const t=T(l.tinta)||l,m=tam(t);return fq(l.qtd)+' '+(l.un==='kg'?'kg':'L')+(m&&+l.qtd>0?' ('+nl(l.qtd/m,t)+')':'')};
+const LIM={lata:[20,15],spray:[10,8],quim:[0,0]},qlat=t=>Math.round(saldo(t.id)/tam(t)*100)/100;
+const nivel=t=>{const q=qlat(t),[co,cr]=LIM[tp(t)];return q<=cr?'critico':q<=co?'comprar':''},NOME={critico:'Crítico',comprar:'Comprar','':'Normal'};
+const ordem=()=>[...D.tintas].sort((a,b)=>TP.indexOf(tp(a))-TP.indexOf(tp(b))||String(a.nome).localeCompare(String(b.nome),'pt-BR')||mk(a).localeCompare(mk(b),'pt-BR'));
 let tt;function toast(m,undo){const e=$('toast'),b=e.querySelector('button');e.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{e.hidden=true;undo&&undo()};e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,8000)}
 async function grava(col,id,data){
   if(demo){const a=D[col].filter(x=>x.id!==id);if(data)a.push({...data,id});D[col]=a;pinta();return true}
@@ -189,27 +192,30 @@ async function grava(col,id,data){
 }
 function spray(t,s,cap){const p=Math.max(0,Math.min(1,cap?s/cap:0)),y=112-66*p,c=hex(t.cor);
  return `<svg viewBox="0 0 120 124" role="img" aria-label="${esc(t.nome)}, spray"><path d="M38 46V112a22 5 0 0 0 44 0V46z" fill="var(--soft)"/>${p>0?`<path d="M38 ${y}V112a22 5 0 0 0 44 0V${y}z" fill="${c}"/><ellipse cx="60" cy="${y}" rx="22" ry="5" fill="${c}"/><ellipse cx="60" cy="${y}" rx="22" ry="5" fill="#fff" opacity=".22"/>`:''}<path d="M73 48V116q6-1 9-4V46z" fill="#000" opacity=".16"/><path d="M43 52V110" stroke="#fff" stroke-width="4" opacity=".28"/><path d="M38 46C38 36 50 36 50 29H70C70 36 82 36 82 46a22 5 0 0 1-44 0z" fill="var(--metal)"/><path d="M42 44C43 38 53 37 53 31" fill="none" stroke="#fff" stroke-width="3" opacity=".4"/><path d="M38 46V112a22 5 0 0 0 44 0V46" fill="none" stroke="var(--metal)" stroke-width="3"/><path d="M50 29V14q0-5 5-5h10q5 0 5 5V29z" fill="${c}" stroke="var(--metal)" stroke-width="2"/><path d="M64 10h1q5 0 5 5V28h-6z" fill="#000" opacity=".16"/><circle cx="53" cy="16" r="2.2" fill="#fff" stroke="var(--metal)"/></svg>`}
-function lata(t,s,cap){if(ehS(t))return spray(t,s,cap);const p=Math.max(0,Math.min(1,cap?s/cap:0)),h=78*p,y=108-h,c=hex(t.cor);
+const VQ='#35a37c';
+function quimico(t,s,cap){const p=Math.max(0,Math.min(1,cap?s/cap:0)),y=112-72*p,id='q'+nid(),b='M28 40q0-8 8-8H46V22H64V32H84q10 0 10 10V104q0 8-8 8H36q-8 0-8-8z';
+ return `<svg viewBox="0 0 120 124" role="img" aria-label="${esc(t.nome)}, produto químico"><clipPath id="${id}"><path d="${b}"/></clipPath><path d="${b}" fill="var(--soft)"/><g clip-path="url(#${id})">${p>0?`<path d="M28 ${y}H94V112H28z" fill="${VQ}"/><path d="M28 ${y}H94v5H28z" fill="#fff" opacity=".25"/>`:''}<path d="M82 30H96V114H82z" fill="#000" opacity=".16"/><path d="M36 44V102" stroke="#fff" stroke-width="5" opacity=".3"/></g><path d="M72 32V24q0-4 4-4h12q6 0 6 6V44" fill="none" stroke="var(--metal)" stroke-width="5"/><path d="${b}" fill="none" stroke="var(--metal)" stroke-width="3"/><rect x="43" y="10" width="24" height="13" rx="3" fill="#c8201c"/><path d="M61 10h3q3 0 3 3v7q0 3-3 3h-3z" fill="#000" opacity=".2"/><path d="M61 47L85 71 61 95 37 71z" fill="#fff" stroke="#c8201c" stroke-width="4" stroke-linejoin="round"/><path d="M57 58h8M59 58v9l-7 12q-1 3 2 3h14q3 0 2-3l-7-12v-9" fill="none" stroke="#1d1817" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 74h10l3 6H53z" fill="#1d1817"/></svg>`}
+function lata(t,s,cap){if(ehS(t))return spray(t,s,cap);if(ehQ(t))return quimico(t,s,cap);const p=Math.max(0,Math.min(1,cap?s/cap:0)),h=78*p,y=108-h,c=hex(t.cor);
  return `<svg viewBox="0 0 120 124" role="img" aria-label="${esc(t.nome)}"><path d="M22 28C22-6 98-6 98 28" fill="none" stroke="var(--metal)" stroke-width="3"/><path d="M14 26V108a46 9 0 0 0 92 0V26z" fill="var(--soft)"/>${p>0?`<path d="M14 ${y}V108a46 9 0 0 0 92 0V${y}z" fill="${c}"/><ellipse cx="60" cy="${y}" rx="46" ry="8" fill="${c}"/><ellipse cx="60" cy="${y}" rx="46" ry="8" fill="#fff" opacity=".22"/>`:''}<path d="M90 30V113q9-2 16-5V26z" fill="#000" opacity=".16"/><path d="M22 34V108" stroke="#fff" stroke-width="5" opacity=".28"/><path d="M14 26V108a46 9 0 0 0 92 0V26" fill="none" stroke="var(--metal)" stroke-width="3"/><ellipse cx="60" cy="26" rx="46" ry="8" fill="none" stroke="var(--metal)" stroke-width="4"/></svg>`}
 const cheia=t=>Math.max(...D.entradas.filter(e=>e.tinta===t.id).map(e=>+e.qtd||0),saldo(t.id),1),latas=(s,t)=>s>0?nl(s,t):s<0?'falta lançar entrada':'acabou',chip=n=>n?`<span class="sit ${n}">${NOME[n]}</span>`:'';
 const pior=ts=>ts.some(t=>nivel(t)==='critico')?'critico':ts.some(t=>nivel(t)==='comprar')?'comprar':'';
 const soma=(ts,f)=>ts.reduce((s,t)=>s+f(t),0),qreal=t=>saldo(t.id)/tam(t),grupos=(L,f)=>{const m=new Map();L.forEach(t=>{const k=f(t);m.set(k,[...m.get(k)||[],t])});return[...m]};
 const cartao=(k,ts,sub)=>`<a class="lata" href="#${k}">${lata(ts[0],soma(ts,t=>Math.max(0,saldo(t.id))),soma(ts,cheia))}<b>${esc(ts[0].nome)}</b><span>${latas(soma(ts,qreal),ts[0])}</span><div class="mut">${esc(sub)}</div>${pior(ts)?`<div style="margin-top:3px">${chip(pior(ts))}</div>`:''}</a>`;
 const porCor=L=>grupos(L,gk).map(([k,ts])=>cartao(k,ts,ts.length>1?ts.length+' marcas':mk(ts[0]))).join('');
-const resumo=ts=>[ts.filter(t=>!ehS(t)),ts.filter(ehS)].filter(x=>x.length).map(x=>latas(soma(x,qreal),x[0])).join(' e ');
+const resumo=ts=>TP.map(k=>ts.filter(t=>tp(t)===k)).filter(x=>x.length).map(x=>latas(soma(x,qreal),x[0])).join(', ');
 let vis='cor';try{vis=localStorage.getItem('tintas-vis')==='marca'?'marca':'cor'}catch{}
 function estoque(){document.querySelectorAll('.vp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===vis));const L=ordem();
- const la=L.filter(t=>!ehS(t)),sp=L.filter(ehS),bl=(n,x)=>x.length?`<div class="mc"><h3>${n}<span>${latas(soma(x,qreal),x[0])}</span></h3><div class="prat">${porCor(x)}</div></div>`:'';
- $('latas2').innerHTML=vis==='cor'?bl('Latas',la)+bl('Sprays',sp):grupos(L,t=>norm(t.marca)).sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])).map(([,ts])=>`<div class="mc"><h3>${esc(mk(ts[0]))}<span>${resumo(ts)}</span></h3><div class="prat">${grupos(ts,gk).map(([k,x])=>cartao(k,x,ehS(x[0])?'spray':fq(soma(x,t=>saldo(t.id)))+' L no total')).join('')}</div></div>`).join('')}
+ const bl=(n,k,x=L.filter(t=>tp(t)===k))=>x.length?`<div class="mc"><h3>${n}<span>${latas(soma(x,qreal),x[0])}</span></h3><div class="prat">${porCor(x)}</div></div>`:'';
+ $('latas2').innerHTML=vis==='cor'?bl('Latas','lata')+bl('Sprays','spray')+bl('Produtos químicos','quim'):grupos(L,t=>norm(t.marca)).sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])).map(([,ts])=>`<div class="mc"><h3>${esc(mk(ts[0]))}<span>${resumo(ts)}</span></h3><div class="prat">${grupos(ts,gk).map(([k,x])=>cartao(k,x,ehS(x[0])?'spray':fq(soma(x,t=>saldo(t.id)))+' L no total')).join('')}</div></div>`).join('')}
 function detalhe(k){const ts=ordem().filter(t=>gk(t)===k);if(!ts.length)return location.replace('#estoque');
- $('det').innerHTML=`<div class="gr">${lata(ts[0],soma(ts,t=>Math.max(0,saldo(t.id))),soma(ts,cheia))}<h2>${esc(ts[0].nome)}</h2><p><b>${latas(soma(ts,qreal),ts[0])}</b> em ${ts.length} ${ts.length>1?'marcas':'marca'}</p><p class="mut">${ehS(ts[0])?'Tinta em spray':fq(soma(ts,t=>saldo(t.id)))+' L no total'}</p></div><div>${ts.map(t=>`<div class="mr">${lata(t,saldo(t.id),cheia(t))}<div><h3>${esc(mk(t))}</h3><p class="mut">${ehS(t)?'Spray':fq(saldo(t.id))+' L, lata de '+fq(tam(t))+' L'}</p></div><div class="n">${latas(qreal(t),t)}${nivel(t)?`<div style="font-size:15px;margin-top:4px">${chip(nivel(t))}</div>`:''}</div><div class="ac"><button class="t" data-a="entrada" data-id="${esc(t.id)}">Lançar entrada</button><button class="t" data-a="editT" data-id="${esc(t.id)}">Editar</button></div></div>`).join('')}<button data-a="outraMarca" data-id="${esc(ts[0].id)}" style="margin-top:18px">Adicionar outra marca de ${esc(ts[0].nome)}${ehS(ts[0])?' em spray':''}</button></div>`}
-$('latasVazio').innerHTML=[['#b3341a',.9],['#24282b',.6],['#f4f4f0',.75],['#1f5fa8',.4],['#f0b400',.85],['#8b9196',.55]].map(([cor,p])=>'<div>'+lata({nome:'',cor},p,1)+'</div>').join('');
+ $('det').innerHTML=`<div class="gr">${lata(ts[0],soma(ts,t=>Math.max(0,saldo(t.id))),soma(ts,cheia))}<h2>${esc(ts[0].nome)}</h2><p><b>${latas(soma(ts,qreal),ts[0])}</b> em ${ts.length} ${ts.length>1?'marcas':'marca'}</p><p class="mut">${ehS(ts[0])?'Tinta em spray':fq(soma(ts,t=>saldo(t.id)))+' L no total'}</p></div><div>${ts.map(t=>`<div class="mr">${lata(t,saldo(t.id),cheia(t))}<div><h3>${esc(mk(t))}</h3><p class="mut">${ehS(t)?'Spray':fq(saldo(t.id))+' L, '+(ehQ(t)?'unidade':'lata')+' de '+fq(tam(t))+' L'}</p></div><div class="n">${latas(qreal(t),t)}${nivel(t)?`<div style="font-size:15px;margin-top:4px">${chip(nivel(t))}</div>`:''}</div><div class="ac"><button class="t" data-a="entrada" data-id="${esc(t.id)}">Lançar entrada</button><button class="t" data-a="editT" data-id="${esc(t.id)}">Editar</button></div></div>`).join('')}<button data-a="outraMarca" data-id="${esc(ts[0].id)}" style="margin-top:18px">Adicionar outra marca de ${esc(ts[0].nome)}${ehS(ts[0])?' em spray':''}</button></div>`}
+$('latasVazio').innerHTML=[['#b3341a',.9],['#24282b',.6],['#f4f4f0',.75],['#1f5fa8',.4],['#f0b400',.85],['',.55]].map(([cor,p])=>'<div>'+lata({nome:'',cor,tipo:cor?'':'quimico'},p,1)+'</div>').join('');
 
 function desLinhas(){
  const ops=ordem();
- $('linhas').innerHTML=linhas.map((l,i)=>`<div class="lin"><select data-i="${i}" data-k="tinta" aria-label="Tinta ${i+1}"><option value="">Escolha a tinta</option>${ops.map(t=>`<option value="${esc(t.id)}"${t.id===l.tinta?' selected':''}>${esc(rot(t))}</option>`).join('')}</select><input data-i="${i}" data-k="qtd" inputmode="decimal" placeholder="0,0" aria-label="Quantidade ${i+1}" value="${esc(l.qtd)}"><select data-i="${i}" data-k="em" aria-label="Medida ${i+1}">${optEm(l)}</select><button type="button" data-r="${i}" aria-label="Remover tinta ${i+1}">×</button></div>`).join('');somaF()}
+ $('linhas').innerHTML=linhas.map((l,i)=>`<div class="lin"><select data-i="${i}" data-k="tinta" aria-label="Tinta ${i+1}"><option value="">Escolha a tinta ou o produto</option>${ops.map(t=>`<option value="${esc(t.id)}"${t.id===l.tinta?' selected':''}>${esc(rot(t))}</option>`).join('')}</select><input data-i="${i}" data-k="qtd" inputmode="decimal" placeholder="0,0" aria-label="Quantidade ${i+1}" value="${esc(l.qtd)}"><select data-i="${i}" data-k="em" aria-label="Medida ${i+1}">${optEm(l)}</select><button type="button" data-r="${i}" aria-label="Remover tinta ${i+1}">×</button></div>`).join('');somaF()}
 const validas=()=>linhas.filter(l=>T(l.tinta)&&num(l.qtd)>0).map(l=>{const t=T(l.tinta);return{tinta:t.id,nome:rot(t),cor:hex(t.cor),un:t.un==='kg'?'kg':ehS(t)?'un':'L',qtd:litros(l),em:ehS(t)?'un':l.em==='lata'?'lata':'L'}});
-function somaF(){const v=validas();$('soma').innerHTML=v.length?v.map(l=>{const t=T(l.tinta),e=eq(t,l.qtd);return l.em==='lata'?`<span class="eq">${esc(l.nome)}: ${conta(Math.round(l.qtd/tam(t)*1000)/1000,tam(t))}</span>`:e?`<span class="eq">${esc(l.nome)}: ${fq(l.qtd)} ${l.un} equivale a ${esc(e)}</span>`:''}).join('')+'Total: '+esc(somaU(v)):''}
+function somaF(){const v=validas();$('soma').innerHTML=v.length?v.map(l=>{const t=T(l.tinta),e=eq(t,l.qtd);return l.em==='lata'?`<span class="eq">${esc(l.nome)}: ${conta(Math.round(l.qtd/tam(t)*1000)/1000,tam(t),t)}</span>`:e?`<span class="eq">${esc(l.nome)}: ${fq(l.qtd)} ${l.un} equivale a ${esc(e)}</span>`:''}).join('')+'Total: '+esc(somaU(v)):''}
 $('linhas').oninput=e=>{const{i,k}=e.target.dataset;if(k){linhas[i][k]=e.target.value;if(k==='tinta')$('linhas').querySelector(`[data-i="${i}"][data-k=em]`).innerHTML=optEm(linhas[i]);if(k==='em'&&e.target.value!=='un'){ult=e.target.value;try{localStorage.setItem('tintas-em',ult)}catch{}}somaF()}};
 $('linhas').onclick=e=>{const r=e.target.dataset.r;if(r!=null){linhas.splice(r,1);if(!linhas.length)linhas=[nova()];desLinhas()}};
 $('maisLin').onclick=()=>{linhas.push(nova());desLinhas();$('linhas').lastElementChild.firstElementChild.focus()};
@@ -230,16 +236,16 @@ function noPer(d,p){const h=iso();if(p==='tudo')return true;if(p==='mes')return 
 const txt=p=>norm([p.item,p.obra,p.pintor,p.obs,...(p.linhas||[]).map(nomeT)].join(' '));
 function consumo(){
  const per=$('cPer').value,gr=$('cGr').value,bu=norm($('cBu').value),P=D.pinturas.filter(p=>noPer(String(p.data||''),per)&&(!bu||txt(p).includes(bu)));
- const all=P.flatMap(p=>p.linhas||[]),lt=all.reduce((s,l)=>{if(ehS(l))return s;const m=tam(T(l.tinta)||l);return s+(m?(+l.qtd||0)/m:0)},0),pcs=P.reduce((s,p)=>s+(+p.pecas||1),0),ar=P.reduce((s,p)=>s+(+p.area||0),0);
- $('nums').innerHTML=[['Tinta gasta',somaU(all)],['Equivale a',lt?nl(lt):'0 lata'],['Peças pintadas',fq(pcs)],['Área pintada',ar?fq(ar)+' m²':'sem área']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+ const all=P.flatMap(p=>p.linhas||[]),lt=all.reduce((s,l)=>{if(tp(T(l.tinta)||l)!=='lata')return s;const m=tam(T(l.tinta)||l);return s+(m?(+l.qtd||0)/m:0)},0),pcs=P.reduce((s,p)=>s+(+p.pecas||1),0),ar=P.reduce((s,p)=>s+(+p.area||0),0);
+ $('nums').innerHTML=[['Tinta gasta',somaU(all.filter(l=>!ehQ(T(l.tinta))))],...(all.some(l=>ehQ(T(l.tinta)))?[['Produtos químicos',somaU(all.filter(l=>ehQ(T(l.tinta))))]]:[]),['Equivale a',lt?nl(lt):'0 lata'],['Peças pintadas',fq(pcs)],['Área pintada',ar?fq(ar)+' m²':'sem área']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
  const faz=sp=>{const G=new Map(),add=(k,n,l,p)=>{const g=G.get(k)||{n,ls:[],ps:new Set()};g.ls.push(l);g.ps.add(p);G.set(k,g)};
- P.forEach(p=>(p.linhas||[]).filter(l=>ehS(l)===sp).forEach(l=>{if(gr==='tinta')add(l.tinta,nomeT(l),l,p);else if(gr==='marca'){const m=T(l.tinta)?.marca;add(norm(m),m||'Sem marca',l,p)}else if(gr==='item')add(norm(p.item)+'|'+norm(p.obra),p.item+(p.obra?', '+p.obra:''),l,p);else add(norm(p[gr]),p[gr]||(gr==='obra'?'Sem construtora':'Sem pintor'),l,p)}));
+ P.forEach(p=>(p.linhas||[]).filter(l=>tp(T(l.tinta)||l)===sp).forEach(l=>{if(gr==='tinta')add(l.tinta,nomeT(l),l,p);else if(gr==='marca'){const m=T(l.tinta)?.marca;add(norm(m),m||'Sem marca',l,p)}else if(gr==='item')add(norm(p.item)+'|'+norm(p.obra),p.item+(p.obra?', '+p.obra:''),l,p);else add(norm(p[gr]),p[gr]||(gr==='obra'?'Sem construtora':'Sem pintor'),l,p)}));
  const R=[...G.values()].map(g=>({...g,v:g.ls.reduce((s,l)=>s+(+l.qtd||0),0)})).sort((a,b)=>b.v-a.v),mx=R[0]?.v||1;
  return{R,h:R.map(g=>{const m=new Map();g.ls.forEach(l=>{const x=m.get(l.tinta)||{l,q:0};x.q+=+l.qtd||0;m.set(l.tinta,x)});const pc=[...g.ps].reduce((s,p)=>s+(+p.pecas||1),0),e=gr==='tinta'?eq(T(g.ls[0].tinta)||g.ls[0],g.v):'';
  return `<div class="bar"><div class="c"><b>${esc(g.n)}</b><span>${esc(somaU(g.ls))}</span></div><div class="tr">${[...m.values()].map(x=>`<i style="width:${x.q/mx*100}%;background:${hex(T(x.l.tinta)?.cor||x.l.cor)}"></i>`).join('')}</div><small>${gr==='tinta'?'':[...m.values()].map(x=>esc(nomeT(x.l)+' '+ql({...x.l,qtd:x.q}))).join(', ')+'. '}${e?'Equivale a '+esc(e)+'. ':''}${fq(pc)} ${pc===1?'peça':'peças'}${pc>1&&gr==='item'?', '+esc(somaU(g.ls.map(l=>({...l,qtd:l.qtd/pc}))))+' por peça':''}</small></div>`}).join('')}};
- const A=faz(false),B=faz(true),R=A.R.length?A.R:B.R,tit=n=>`<h3 style="font-size:19px;margin:26px 0 4px">${n}</h3>`;
+ const F=TP.map((k,i)=>({...faz(k),n:['Latas','Sprays','Produtos químicos'][i]})).filter(x=>x.h),R=F[0]?.R||[],tit=n=>`<h3 style="font-size:19px;margin:26px 0 4px">${n}</h3>`;
  $('cT').textContent=R.length?(gr==='item'?'Quem mais gastou tinta: ':'Maior consumo: ')+R[0].n:'Consumo';
- $('barras').innerHTML=(B.h?(A.h?tit('Latas')+A.h:'')+tit('Sprays')+B.h:A.h)||'<p class="mut">Nenhuma pintura neste período. Mude o filtro ou registre uma pintura.</p>'}
+ $('barras').innerHTML=F.map(x=>(F.length>1||x.n!=='Latas'?tit(x.n):'')+x.h).join('')||'<p class="mut">Nenhuma pintura neste período. Mude o filtro ou registre uma pintura.</p>'}
 ['cPer','cGr','cBu'].forEach(i=>$(i).oninput=consumo);
 
 function historia(){const b=norm($('hBu').value);
@@ -247,53 +253,53 @@ function historia(){const b=norm($('hBu').value);
  $('hMais').hidden=L.length<=lim;
  $('hist').innerHTML=L.slice(0,lim).map(({k,x})=>`<div class="h"><span class="mut">${esc(dbr(x.data))}</span><div>${k==='p'?`<p><b>${esc(x.item)}</b>${+x.pecas>1?' ('+fq(x.pecas)+' peças)':''}</p><p>${(x.linhas||[]).map(l=>esc(nomeT(l)+' '+ql(l))).join(', ')}</p><p class="mut">${[x.obra,x.pintor?'Pintor: '+x.pintor:'',+x.area?fq(x.area)+' m²':'',x.obs].filter(Boolean).map(esc).join(', ')}</p>`:`<p><b>${x.ajuste?'Ajuste de estoque':'Entrada'}: ${esc(nomeT(x))}</b></p><p>${x.ajuste&&x.qtd>0?'+':''}${esc(ql(x))}</p>`}</div><div class="a">${k==='p'?`<button class="t" data-a="editP" data-id="${esc(x.id)}">Editar</button>`:''}<button class="t" data-a="del" data-k="${k==='p'?'pinturas':'entradas'}" data-id="${esc(x.id)}">Excluir</button></div></div>`).join('')||'<p class="mut">Nada encontrado.</p>'}
 $('hBu').oninput=()=>{lim=100;historia()};$('hMais').onclick=()=>{lim+=100;historia()};
-const linhasCsv=()=>[...D.pinturas].sort((a,b)=>String(a.data).localeCompare(String(b.data))).flatMap(p=>(p.linhas||[]).map(l=>({Data:dbr(p.data),Item:p.item,'Peças':fq(p.pecas),Construtora:p.obra,Pintor:p.pintor,'Área m²':+p.area?String(p.area).replace('.',','):'',Tinta:nomeT(l),Quantidade:String(l.qtd).replace('.',','),Unidade:ehS(l)?'spray':l.un,Latas:(m=>m&&!ehS(l)?(l.qtd/m).toFixed(2).replace('.',','):'')(tam(T(l.tinta)||l)),'Observação':p.obs})));
+const linhasCsv=()=>[...D.pinturas].sort((a,b)=>String(a.data).localeCompare(String(b.data))).flatMap(p=>(p.linhas||[]).map(l=>({Data:dbr(p.data),Item:p.item,'Peças':fq(p.pecas),Construtora:p.obra,Pintor:p.pintor,'Área m²':+p.area?String(p.area).replace('.',','):'',Tinta:nomeT(l),Quantidade:String(l.qtd).replace('.',','),Unidade:ehS(l)?'spray':l.un,'Latas ou unidades':(m=>m&&!ehS(l)?(l.qtd/m).toFixed(2).replace('.',','):'')(tam(T(l.tinta)||l)),'Observação':p.obs})));
 addEventListener('claude:export',e=>e.detail.setRows('#hist',linhasCsv()));
 $('csv').onclick=async()=>{const r=linhasCsv();if(!r.length)return toast('Ainda não há pinturas para baixar.');const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
  try{await downloads.save({filename:'consumo-de-tintas-'+iso()+'.csv',data:'\ufeff'+[Object.keys(r[0]),...r.map(o=>Object.values(o))].map(a=>a.map(q).join(';')).join('\r\n')})}catch(e){toast('A planilha não foi baixada.')}};
 
-const conta=(q,l)=>fq(q)+(q<2?' lata':' latas')+' × '+fq(l)+' L = '+fq(q*l)+' L no total';
+const conta=(q,l,t)=>fq(q)+pal(q,t)+' × '+fq(l)+' L = '+fq(q*l)+' L no total';
 const est=id=>String(Math.round(saldo(id)/tam(T(id))*100)/100).replace('.',',');
-function abreT(t,igual){edT=t||null;$('ft').reset();$('tTipo').value=ehS(t||igual)?'spray':'lata';$('tTipo').disabled=!!t;$('dMarca').innerHTML=[...new Set(D.tintas.map(x=>x.marca).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');if(igual){$('tNome').value=igual.nome;$('tCor').value=hex(igual.cor);if(!ehS(igual))$('tLata').value=String(tam(igual)).replace('.',',')}$('dTT').textContent=t?'Editar tinta':'Cadastrar tinta';$('tDel').hidden=!t;
+function abreT(t,igual){edT=t||null;$('ft').reset();$('tTipo').value=tp(t||igual);$('tTipo').disabled=!!t;$('dMarca').innerHTML=[...new Set(D.tintas.map(x=>x.marca).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');if(igual){$('tNome').value=igual.nome;$('tCor').value=hex(igual.cor);if(!ehS(igual))$('tLata').value=String(tam(igual)).replace('.',',')}$('dTT').textContent=t?'Editar tinta':'Cadastrar tinta';$('tDel').hidden=!t;
  if(t){$('tNome').value=t.nome;$('tMarca').value=t.marca||'';$('tCor').value=hex(t.cor);$('tLata').value=String(tam(t)||'').replace('.',',');$('tIni').value=est(t.id)}eqT();$('dT').showModal();if(igual)$('tMarca').focus()}
-function eqT(){const t={lata:num($('tLata').value)},q=num($('tIni').value),sp=$('tTipo').value==='spray';$('tLataL').hidden=sp;$('tIniT').textContent='Quantidade de '+(sp?'sprays':'latas')+' no estoque';$('tEq').textContent=!sp&&t.lata>0&&q>0?conta(q,t.lata):''}
+function eqT(){const t={lata:num($('tLata').value)},q=num($('tIni').value),k=$('tTipo').value,sp=k==='spray',qm=k==='quim';$('tLataL').hidden=sp;$('tCorL').hidden=qm;$('tNomeT').textContent=qm?'Nome do produto':'Nome da tinta';$('tNome').placeholder=qm?'Removedor de ferrugem':'Amarelo';$('tMarca').placeholder=qm?'Marca do produto':'Iquine';$('tLataT').textContent='Litros em cada '+(qm?'unidade':'lata');$('tLata').placeholder=qm?'5':'3,6';$('dTT').textContent=(edT?'Editar ':'Cadastrar ')+(sp?'spray':qm?'produto químico':'tinta');$('tIniT').textContent='Quantidade de '+(sp?'sprays':qm?'unidades':'latas')+' no estoque';$('tEq').textContent=!sp&&t.lata>0&&q>0?conta(q,t.lata,qm?{tipo:'quimico'}:{}):''}
 $('ft').oninput=eqT;
-const eqE=()=>{const t=T($('eTinta').value),q=num($('eQtd').value);$('eQtdT').textContent='Quantidade de '+(ehS(t)?'sprays':'latas');$('eEq').textContent=t&&!ehS(t)&&q>0?conta(q,tam(t)):''};$('fe').oninput=eqE;
-$('ft').onsubmit=async e=>{e.preventDefault();const n=$('tNome').value.trim(),m=$('tMarca').value.trim(),q=num($('tIni').value),sp=$('tTipo').value==='spray',la=sp?1:num($('tLata').value),un=sp?'un':'L',t=edT;
- if(!n)return toast('Escreva o nome da tinta.');if(D.tintas.some(x=>x.id!==t?.id&&ehS(x)===sp&&chave(x.nome)===chave(n)&&norm(x.marca)===norm(m)))return toast('Já existe '+n+(sp?' em spray':'')+(m?' da marca '+m:' sem marca')+'. Para somar mais, use Lançar entrada.');if(!(la>0))return toast('Informe quantos litros tem em cada lata.');
+const eqE=()=>{const t=T($('eTinta').value),q=num($('eQtd').value);$('eQtdT').textContent='Quantidade de'+pal(2,t);$('eEq').textContent=t&&!ehS(t)&&q>0?conta(q,tam(t),t):''};$('fe').oninput=eqE;
+$('ft').onsubmit=async e=>{e.preventDefault();const n=$('tNome').value.trim(),m=$('tMarca').value.trim(),q=num($('tIni').value),k=$('tTipo').value,sp=k==='spray',ex=k==='quim'?{tipo:'quimico'}:{},vi=/^#(cor|spray|quimico)-/.test(location.hash),la=sp?1:num($('tLata').value),un=sp?'un':'L',t=edT;
+ if(!n)return toast('Escreva o nome.');if(D.tintas.some(x=>x.id!==t?.id&&tp(x)===k&&chave(x.nome)===chave(n)&&norm(x.marca)===norm(m)))return toast('Já existe '+n+(sp?' em spray':'')+(m?' da marca '+m:' sem marca')+'. Para somar mais, use Lançar entrada.');if(!(la>0))return toast('Informe quantos litros tem em cada '+(k==='quim'?'unidade.':'lata.'));
  const mudou=!t||$('tIni').value.trim()!==est(t.id)||la!==tam(t);if(mudou&&!(q>=0))return toast('Confira a quantidade no estoque.');
  const id=t?.id||nid(),dif=mudou?Math.round((q*la-(t?saldo(id):0))*1000)/1000:0;
- if(!await grava('tintas',id,{nome:n,marca:m,cor:$('tCor').value,un,lata:la}))return;
- if(dif&&!await grava('entradas',nid(),{tinta:id,nome:rot({nome:n,marca:m,un}),un,qtd:dif,data:iso(),criado:Date.now(),...(t?{ajuste:true}:{})})){edT=T(id)||{id,nome:n};return}
- $('dT').close();if(/^#(cor|spray)-/.test(location.hash))location.hash=gk({nome:n,un});toast('Tinta salva: '+rot({nome:n,marca:m,un})+'.')};
-$('tDel').onclick=async()=>{const t=edT;if(D.pinturas.some(p=>p.linhas?.some(l=>l.tinta===t.id))){$('dT').close();return toast('Esta tinta já foi usada em pinturas, por isso não pode ser excluída.')}
- const es=D.entradas.filter(x=>x.tinta===t.id);if(await grava('tintas',t.id,null)){for(const x of es)await grava('entradas',x.id,null);$('dT').close();toast('Tinta excluída.',async()=>{await grava('tintas',t.id,t);for(const x of es)await grava('entradas',x.id,x)})}};
+ if(!await grava('tintas',id,{nome:n,marca:m,cor:k==='quim'?VQ:$('tCor').value,un,lata:la,...ex}))return;
+ if(dif&&!await grava('entradas',nid(),{tinta:id,nome:rot({nome:n,marca:m,un,...ex}),un,qtd:dif,data:iso(),criado:Date.now(),...(t?{ajuste:true}:{})})){edT=T(id)||{id,nome:n};return}
+ $('dT').close();if(vi)location.hash=gk({nome:n,un,...ex});toast('Salvo: '+rot({nome:n,marca:m,un,...ex})+'.')};
+$('tDel').onclick=async()=>{const t=edT;if(D.pinturas.some(p=>p.linhas?.some(l=>l.tinta===t.id))){$('dT').close();return toast('Já foi usado em pinturas, por isso não dá para excluir.')}
+ const es=D.entradas.filter(x=>x.tinta===t.id);if(await grava('tintas',t.id,null)){for(const x of es)await grava('entradas',x.id,null);$('dT').close();toast('Excluído.',async()=>{await grava('tintas',t.id,t);for(const x of es)await grava('entradas',x.id,x)})}};
 function abreE(id){if(!D.tintas.length)return abreT();$('fe').reset();$('eTinta').innerHTML=ordem().map(t=>`<option value="${esc(t.id)}">${esc(rot(t))}</option>`).join('');if(id)$('eTinta').value=id;eqE();$('dE').showModal()}
 $('fe').onsubmit=async e=>{e.preventDefault();const t=T($('eTinta').value),q=num($('eQtd').value);if(!t||!(q>0))return toast('Confira a quantidade.');
  if(await grava('entradas',nid(),{tinta:t.id,nome:rot(t),un:t.un,qtd:Math.round(q*tam(t)*1000)/1000,data:$('eData').value||iso(),criado:Date.now()})){$('dE').close();toast('Entrada salva: '+fq(q)+pal(q,t)+' de '+rot(t)+'.')}};
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id,k}=b.dataset;
- if(a==='novaTinta')abreT();if(a==='novoSpray'){abreT();$('tTipo').value='spray';eqT()}if(a==='editT')abreT(T(id));if(a==='outraMarca')abreT(null,T(id));if(a==='vis'){vis=id;try{localStorage.setItem('tintas-vis',id)}catch{}estoque()}if(a==='entrada')abreE(id);if(a==='fechar')b.closest('dialog').close();if(a==='exemplo')exemplo();
+ if(a==='novaTinta')abreT();if(a==='novoSpray'||a==='novoQuim'){abreT();$('tTipo').value=a==='novoQuim'?'quim':'spray';eqT()}if(a==='editT')abreT(T(id));if(a==='outraMarca')abreT(null,T(id));if(a==='vis'){vis=id;try{localStorage.setItem('tintas-vis',id)}catch{}estoque()}if(a==='entrada')abreE(id);if(a==='fechar')b.closest('dialog').close();if(a==='exemplo')exemplo();
  if(a==='editP'){const p=D.pinturas.find(x=>x.id===id);if(!p)return;edP=p;const s=v=>String(v||'').replace('.',',');$('pItem').value=p.item;$('pObra').value=p.obra||'';$('pPintor').value=p.pintor||'';$('pPecas').value=s(p.pecas);$('pArea').value=s(p.area);$('pData').value=p.data;$('pObs').value=p.obs||'';linhas=(p.linhas||[]).map(l=>({tinta:l.tinta,em:l.em==='lata'&&T(l.tinta)?'lata':'L',qtd:s(l.em==='lata'&&T(l.tinta)?Math.round(l.qtd/tam(T(l.tinta))*1000)/1000:l.qtd)}));$('fpT').textContent='Editar pintura';$('pOk').textContent='Salvar alteração';$('pCanc').hidden=false;desLinhas();location.hash='registrar'}
  if(a==='del'){const x=D[k].find(y=>y.id===id);if(x&&await grava(k,id,null))toast('Registro excluído.',()=>grava(k,id,x))}});
 
-function planilha(){for(const[k,sp]of[['plan',false],['planS',true]]){const L=ordem().filter(t=>ehS(t)===sp),tb=$(k).tBodies[0];
+function planilha(){for(const[k,sp]of[['plan','lata'],['planS','spray'],['planQ','quim']]){const L=ordem().filter(t=>tp(t)===sp),tb=$(k).tBodies[0];
  if([...tb.rows].map(x=>x.dataset.id).join()!==L.map(t=>t.id).join())tb.innerHTML=L.map(t=>`<tr data-id="${esc(t.id)}"><th scope="row"></th><td class="l"></td><td class="l"></td><td class="q"><input id="q-${esc(t.id)}" inputmode="decimal" autocomplete="off"></td><td></td><td><span></span></td></tr>`).join('');
- L.forEach((t,i)=>{const c=tb.rows[i].cells,n=nivel(t),q=c[3].firstChild;c[0].innerHTML=`<i style="background:${hex(t.cor)}"></i>${esc(t.nome)}<small>${esc(mk(t))}, ${ehS(t)?'spray':'lata de '+fq(tam(t))+' L'}</small>`;c[1].textContent=mk(t);c[2].textContent=ehS(t)?'Spray':fq(tam(t));
+ L.forEach((t,i)=>{const c=tb.rows[i].cells,n=nivel(t),q=c[3].firstChild;c[0].innerHTML=`${ehQ(t)?'':`<i style="background:${hex(t.cor)}"></i>`}${esc(t.nome)}<small>${esc(mk(t))}, ${ehS(t)?'spray':(ehQ(t)?'unidade':'lata')+' de '+fq(tam(t))+' L'}</small>`;c[1].textContent=mk(t);c[2].textContent=ehS(t)?'Spray':fq(tam(t));
   q.setAttribute('aria-label','Quantidade de '+rot(t));if(q!==document.activeElement||q.dataset.ok)q.value=est(t.id);delete q.dataset.ok;c[4].textContent=ehS(t)?'-':fq(saldo(t.id));c[5].firstChild.className='sit '+n;c[5].firstChild.textContent=NOME[n]})}
- const sp=D.tintas.some(ehS);$('planS').hidden=!sp;$('semS').hidden=sp;$('bL').hidden=D.tintas.every(ehS)}
+ const sp=D.tintas.some(ehS);$('planS').hidden=!sp;$('semS').hidden=sp;$('bL').hidden=!D.tintas.some(t=>tp(t)==='lata');const qm=D.tintas.some(ehQ);$('planQ').hidden=!qm;$('semQ').hidden=qm}
 function alerta(v){const c=D.tintas.filter(t=>nivel(t)==='critico'),m=D.tintas.filter(t=>nivel(t)==='comprar'),l=a=>a.slice(0,3).map(t=>rot(t)+' ('+est(t.id)+')').join(', ')+(a.length>3?' e mais '+(a.length-3):'');
  $('alerta').hidden=!['estoque','planilha'].includes(v)||!c.length&&!m.length;$('alerta').className=c.length?'cri':'';$('alerta').querySelector('span').textContent=[c.length?'Crítico: '+l(c)+'.':'',m.length?'Comprar: '+l(m)+'.':''].filter(Boolean).join(' ')}
 let fila=Promise.resolve();
-$('plan').onchange=$('planS').onchange=e=>{const i=e.target,id=i.closest('tr').dataset.id,v=i.value.trim();fila=fila.then(async()=>{const t=T(id);if(!t)return;const q=num(v);
+$('plan').onchange=$('planS').onchange=$('planQ').onchange=e=>{const i=e.target,id=i.closest('tr').dataset.id,v=i.value.trim();fila=fila.then(async()=>{const t=T(id);if(!t)return;const q=num(v);
  if(!v||!(q>=0)){i.value=est(id);return toast('Digite um número, como 25 ou 12,5.')}
  if(v===est(id))return;const dif=Math.round((q*tam(t)-saldo(id))*1000)/1000,k=nid(),antes=nivel(t);if(!dif)return i.value=est(id);
  i.dataset.ok=1;if(await grava('entradas',k,{tinta:id,nome:rot(t),un:t.un,qtd:dif,data:iso(),criado:Date.now(),ajuste:true})){const n=nivel(T(id)||t);toast(rot(t)+': '+fq(q)+pal(q,t)+' no estoque.'+(n&&n!==antes?(n==='critico'?' Nível crítico!':' Hora de comprar.'):''),()=>grava('entradas',k,null))}else i.value=est(id)})};
-$('plan').onkeydown=$('planS').onkeydown=e=>{const d={Enter:1,ArrowDown:1,ArrowUp:-1}[e.key];if(!d||e.target.tagName!=='INPUT')return;e.preventDefault();const a=[...e.currentTarget.querySelectorAll('input')],p=a[a.indexOf(e.target)+d];p?(p.focus(),p.select()):e.target.blur()};
-const baixa=async sp=>{const L=ordem().filter(t=>ehS(t)===sp);if(!L.length)return toast('Ainda não há '+(sp?'sprays':'latas')+' para baixar.');const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},v=n=>String(Math.round(n*100)/100).replace('.',',');
- const X=sp?[['Spray','Marca','Quantidade','Situação'],...L.map(t=>[t.nome,t.marca||'',est(t.id),NOME[nivel(t)]])]:[['Tinta','Marca','Litros por lata','Quantidade','Total (L)','Situação'],...L.map(t=>[t.nome,t.marca||'',v(tam(t)),est(t.id),v(saldo(t.id)),NOME[nivel(t)]])];
- try{await downloads.save({filename:'estoque-de-'+(sp?'sprays-':'latas-')+iso()+'.csv',data:'\ufeff'+X.map(a=>a.map(q).join(';')).join('\r\n')})}catch(e){toast('A planilha não foi baixada.')}};
-$('csvE').onclick=()=>baixa(false);$('csvS').onclick=()=>baixa(true);
+$('plan').onkeydown=$('planS').onkeydown=$('planQ').onkeydown=e=>{const d={Enter:1,ArrowDown:1,ArrowUp:-1}[e.key];if(!d||e.target.tagName!=='INPUT')return;e.preventDefault();const a=[...e.currentTarget.querySelectorAll('input')],p=a[a.indexOf(e.target)+d];p?(p.focus(),p.select()):e.target.blur()};
+const NB={lata:'latas',spray:'sprays',quim:'produtos-quimicos'},baixa=async sp=>{const L=ordem().filter(t=>tp(t)===sp);if(!L.length)return toast('Ainda não há '+NB[sp]+' para baixar.');const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},v=n=>String(Math.round(n*100)/100).replace('.',',');
+ const X=sp==='spray'?[['Spray','Marca','Quantidade','Situação'],...L.map(t=>[t.nome,t.marca||'',est(t.id),NOME[nivel(t)]])]:[[sp==='quim'?'Produto':'Tinta','Marca','Litros por '+(sp==='quim'?'unidade':'lata'),'Quantidade','Total (L)','Situação'],...L.map(t=>[t.nome,t.marca||'',v(tam(t)),est(t.id),v(saldo(t.id)),NOME[nivel(t)]])];
+ try{await downloads.save({filename:'estoque-de-'+NB[sp]+'-'+iso()+'.csv',data:'\ufeff'+X.map(a=>a.map(q).join(';')).join('\r\n')})}catch(e){toast('A planilha não foi baixada.')}};
+$('csvE').onclick=()=>baixa('lata');$('csvS').onclick=()=>baixa('spray');$('csvQ').onclick=()=>baixa('quim');
 
 function construtoras(){const nome=ps=>ps[0].obra||'Sem construtora',ord=G=>G.sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])),se=$('oCo'),at=se.value,todas=ord(grupos(D.pinturas,p=>norm(p.obra)));
  se.innerHTML='<option value="">Todas</option>'+todas.map(([k,ps])=>`<option value="c:${esc(k)}">${esc(nome(ps))}</option>`).join('');se.value=at;if(se.selectedIndex<0)se.value='';
@@ -303,17 +309,17 @@ function construtoras(){const nome=ps=>ps[0].obra||'Sem construtora',ord=G=>G.so
 $('oCo').onchange=$('oPer').onchange=construtoras;
 
 const TEL=['registrar','construtoras','consumo','estoque','planilha','historico'];
-function pinta(){if(!pronto&&!demo)return;$('carga').hidden=true;const h=location.hash.slice(1),cor=/^(cor|spray)-/.test(h)?h:'',v=cor?'estoque':TEL.includes(h)?h:'registrar',vz=!D.tintas.length&&!D.pinturas.length;
+function pinta(){if(!pronto&&!demo)return;$('carga').hidden=true;const h=location.hash.slice(1),cor=/^(cor|spray|quimico)-/.test(h)?h:'',v=cor?'estoque':TEL.includes(h)?h:'registrar',vz=!D.tintas.length&&!D.pinturas.length;
  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  $('v-vazio').hidden=!vz;TEL.forEach(t=>$('v-'+t).hidden=vz||t!==v||!!cor);$('v-cor').hidden=vz||!cor;alerta(v);if(vz)return;if(cor)return detalhe(cor);
  if(v==='registrar'){$('latas1').innerHTML=porCor(ordem());if(!$('linhas').contains(document.activeElement))desLinhas();for(const[i,c,f]of[['dItem','item',[]],['dObra','obra',['MRV','Direcional','Capital']],['dPintor','pintor',[]]])$(i).innerHTML=[...new Map([...f,...D.pinturas.map(p=>p[c]).filter(Boolean)].map(x=>[norm(x),x])).values()].map(x=>`<option value="${esc(x)}">`).join('')}
  if(v==='construtoras')construtoras();if(v==='consumo')consumo();if(v==='estoque')estoque();if(v==='planilha')planilha();if(v==='historico')historia()}
-addEventListener('hashchange',()=>{pinta();if(/^#(cor|spray)-/.test(location.hash))scrollTo(0,0)});
+addEventListener('hashchange',()=>{pinta();if(/^#(cor|spray|quimico)-/.test(location.hash))scrollTo(0,0)});
 function aviso(m,ex){$('aviso').hidden=!m;$('avisoT').textContent=m||'';$('sairEx').hidden=!ex}
 
 function exemplo(){demo=true;const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return iso(x)};
- const t=[['Primer zarcão','#b3341a','Marca A',3.6,122],['Preto fosco','#24282b','Marca A',3.6,75],['Branco','#f4f4f0','Marca A',3.6,57.5],['Amarelo','#f0b400','Marca A',3.6,95],['Amarelo','#f0b400','Marca B',18,330],['Thinner','#d9e6ea','Marca B',5,130],['Branco','#f4f4f0','Marca B',3.6,110],['Preto fosco','#24282b','Marca A',0,24],['Amarelo','#f0b400','Marca B',0,11]].map((a,i)=>({id:'t'+i,nome:a[0],cor:a[1],marca:a[2],un:a[3]?'L':'un',lata:a[3]||1,q:a[4]}));
- const P=[[0,'Portão de correr 4,00 × 2,20 m','MRV','Pintor A',2,35.2,[[0,5.5],[1,6.4],[5,2.2],[7,2]]],[1,'Guarda-corpo de escada','Direcional','Pintor B',6,28,[[0,3.6],[2,4.8],[5,1.5]]],[3,'Grade de janela','MRV','Pintor A',12,21.6,[[0,2.8],[1,3.4],[5,1.2]]],[5,'Estrutura de cobertura','Capital','Pintor B',1,64,[[0,9.6],[2,9.5],[5,4]]],[8,'Esquadria de alumínio','Direcional','Pintor A',10,30,[[4,6.5]]],[12,'Betoneira (manutenção)','','Pintor B',1,6,[[3,1.4],[5,.4],[8,1]]]];
+ const t=[['Primer zarcão','#b3341a','Marca A',3.6,122],['Preto fosco','#24282b','Marca A',3.6,75],['Branco','#f4f4f0','Marca A',3.6,57.5],['Amarelo','#f0b400','Marca A',3.6,95],['Amarelo','#f0b400','Marca B',18,330],['Thinner','#d9e6ea','Marca B',5,130],['Branco','#f4f4f0','Marca B',3.6,110],['Preto fosco','#24282b','Marca A',0,24],['Amarelo','#f0b400','Marca B',0,11],['Removedor de ferrugem','#35a37c','Marca A',5,40,'quimico'],['Desengraxante','#35a37c','Marca B',5,60,'quimico']].map((a,i)=>({id:'t'+i,nome:a[0],cor:a[1],marca:a[2],un:a[3]?'L':'un',lata:a[3]||1,q:a[4],...(a[5]?{tipo:a[5]}:{})}));
+ const P=[[0,'Portão de correr 4,00 × 2,20 m','MRV','Pintor A',2,35.2,[[0,5.5],[1,6.4],[5,2.2],[7,2],[9,6]]],[1,'Guarda-corpo de escada','Direcional','Pintor B',6,28,[[0,3.6],[2,4.8],[5,1.5]]],[3,'Grade de janela','MRV','Pintor A',12,21.6,[[0,2.8],[1,3.4],[5,1.2]]],[5,'Estrutura de cobertura','Capital','Pintor B',1,64,[[0,9.6],[2,9.5],[5,4]]],[8,'Esquadria de alumínio','Direcional','Pintor A',10,30,[[4,6.5]]],[12,'Betoneira (manutenção)','','Pintor B',1,6,[[3,1.4],[5,.4],[8,1]]]];
  D={tintas:t.map(({q,...x})=>x),entradas:t.map((x,i)=>({id:'e'+i,tinta:x.id,nome:rot(x),un:x.un,qtd:x.q,data:d(20),criado:i})),pinturas:P.map((p,i)=>({id:'p'+i,data:d(p[0]),item:p[1],obra:p[2],pintor:p[3],pecas:p[4],area:p[5],obs:'',criado:i,linhas:p[6].map(([a,q])=>({tinta:t[a].id,nome:rot(t[a]),cor:t[a].cor,un:t[a].un,qtd:q}))}))};
  $('cPer').value='30';limpaP();aviso('Dados de exemplo, inventados. Nada do que você fizer aqui será salvo.',1);location.hash='consumo';pinta()}
 $('sairEx').onclick=()=>{demo=false;D=real;limpaP();aviso('');if(!pronto)$('carga').hidden=false;location.hash='registrar';pinta()};
@@ -325,7 +331,7 @@ hot?.ready?hot.ready(volta):volta(hot?.data);
 
 (async()=>{
  const uso=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
- uso('downloads').then(d=>{downloads=d;$('csv').hidden=$('csvE').hidden=$('csvS').hidden=!d});
+ uso('downloads').then(d=>{downloads=d;$('csv').hidden=$('csvE').hidden=$('csvS').hidden=$('csvQ').hidden=!d});
  const lento=setTimeout(()=>{if(!demo)aviso('Os dados estão demorando para chegar. Confira a internet.')},10000);
  db=await uso('db');
  if(!db){clearTimeout(lento);pronto=true;if(!demo)aviso('Não foi possível abrir os dados. Recarregue a página.');return pinta()}
